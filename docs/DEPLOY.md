@@ -482,7 +482,10 @@ Debian's fixes even before the upstream `node` image is refreshed.
   updates weekly, each at least 7 days after it was published.
 - **Audits:** `pnpm audit` (from `app/`) and `cargo audit` (from
   `app/apps/desktop/src-tauri/`). Accepted findings are listed with their reason
-  in `app/apps/desktop/src-tauri/.cargo/audit.toml`; each says when it must go.
+  in `app/apps/desktop/src-tauri/.cargo/audit.toml`; each says when it must go
+  (none as of 2026-11-29).
+- **Backups:** `deploy/compose/backup.sh` / `restore.sh` (Windows: `_backup.bat` /
+  `_restore.bat`) — see `deploy/compose/README.md` and `docs/plans/backup.md`.
 - **Secrets never enter an image:** the root `.dockerignore` keeps every `.env`,
   `deploy/compose/cloudflared/` and `data/` out of the build context.
 

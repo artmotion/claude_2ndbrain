@@ -72,10 +72,24 @@ client's vault; the volume is what makes *new* devices and *late* teammates able
 to catch up.
 
 ```bash
-docker compose exec -T postgres pg_dump -U secondbrain secondbrain | gzip > secondbrain-$(date +%F).sql.gz
+./backup.sh                      # Windows: _backup.bat
+./restore.sh ../../data/backups/secondbrain-2026-11-29_030000.dump   # Windows: _restore.bat <file>
 ```
 
+`backup.sh` writes a consistent `pg_dump` (custom format) to `../../data/backups/`
+while the server keeps running, checks it with `pg_restore --list`, stores a
+`.sha256` beside it and keeps the newest 14 (`BACKUP_DIR`, `BACKUP_KEEP` change
+that). Schedule it with cron / the Windows Task Scheduler and copy `data/backups/`
+to another machine. `restore.sh` asks for `RESTORE`, takes a safety dump of the
+current state first, stops the server, restores and starts the stack again (the
+migrate job brings an older dump up to date). With `BLOB_STORAGE=s3` the
+attachment bytes live in the bucket, not the dump: back the bucket up with the
+provider's tools.
+
 Deleting `db_volume` deletes the server's data; stop the stack before copying it.
+
+Each desktop can also save a vault as one `.zip` (Vault Settings → Import / Export →
+Back up vault…) and restore it as a new local vault — see `docs/plans/backup.md`.
 
 ## Optional pieces
 

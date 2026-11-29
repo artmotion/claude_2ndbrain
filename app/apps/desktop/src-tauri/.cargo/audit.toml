@@ -1,17 +1,8 @@
-# `cargo audit` exceptions, each checked against this app (2026-11-07).
+# `cargo audit` exceptions, each checked against this app.
 #
-# zip 4.x arrives only through tauri-plugin-updater 2.10 (our own text
-# extraction uses zip 9, which is patched). All four advisories are about
-# `ZipArchive::extract` writing an archive to disk; the updater would call it
-# only for a downloaded update, and this fork ships with updater artifacts
-# off and no update signing key (src-tauri/tauri.ci.conf.json, docs/RELEASE.md),
-# so no update is ever fetched. The plugin version with zip 9 (2.14) needs
-# Tauri 2.12; drop these lines when Tauri and the updater are upgraded, and
-# before the updater is ever switched on.
+# None today (2026-11-29): the zip 4.x advisories that used to be listed here
+# (RUSTSEC-2026-0367/0368/0369/0429) came only through tauri-plugin-updater
+# 2.10; Tauri 2.12 + updater 2.14 use zip 9, so the lock file no longer
+# carries zip 4. Add an entry only with the reason it does not apply here.
 [advisories]
-ignore = [
-  "RUSTSEC-2026-0367",
-  "RUSTSEC-2026-0368",
-  "RUSTSEC-2026-0369",
-  "RUSTSEC-2026-0429",
-]
+ignore = []

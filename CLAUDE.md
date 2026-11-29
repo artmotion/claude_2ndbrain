@@ -179,6 +179,15 @@ Errors: single `AppError(String)` (`error.rs`).
   from an existence check rather than forwarded from `notify` (whose event kinds and rename pairing we
   deliberately ignore); a rename therefore arrives as an unpaired `removed` + `modified` in one batch.
 - `attachments.rs` — path-validated binary I/O under `attachments/`; never enters the note/CRDT pipeline.
+- `backup.rs` — vault backup = ONE `.zip` (`manifest.json` with size + sha256 per file,
+  `vault/<rel>`, `settings/types.json`); never the rest of `.context/` (index/CRDT are derived,
+  `config.json` is the server binding), so a restore is always a fresh LOCAL vault. Written as
+  `<dest>.partial` then renamed, refused inside the vault; restore extracts into a hidden sibling,
+  verifies everything (no missing/extra/duplicate/oversized entry, `safe_rel` refuses `..`,
+  absolute, drive and `.context`/`.git` paths) and only then renames into place. UI flow:
+  `lib/vault/backupFlow.ts` (restores into `<root>/<Vault> (restored YYYY-MM-DD)` and opens it
+  with `openLocalVault`). Server-side backups are `deploy/compose/backup.sh`/`restore.sh`
+  (pg_dump). Planned targets (S3, SSH/SCP): `docs/plans/backup.md`.
 - `keychain.rs` — `keyring` crate, service `com.artmotion.secondbrain`; trait-based so tests use a fake.
 
 Tauri events to the UI: **`vault-opened`** and **`files-changed`** (the only two).
@@ -459,6 +468,13 @@ note → one editor transaction; closed → compare-and-swap `write_note` that t
 operations; read-only/locked refused). A click on `[[Note#…]]` sets `store.pendingReveal` and
 `anchorReveal.ts` jumps once the content is in. Renaming a linked heading offers to update the links
 (`lib/editor/headingLinks.ts`).
+
+Text colour (`lib/editor/textColor.ts`, right-click → Text color: a fixed 7-colour palette +
+Remove color) writes `<span style="color: #hex">…</span>` per line, re-colouring/merging spans the
+selection touches instead of nesting; `textColorPreview` draws the colour and folds the tags
+TOKEN-scoped. Only the strict `COLOR_SPAN_RE` shape (hex or a bare keyword, no `<` inside) is
+recognised, and the style is rebuilt from the validated value; the server's public page
+(`render/note-html.ts`) mirrors the same shape (and `<u>`) on its escaped text.
 
 Find & replace in the open note is CodeMirror's search panel (`lib/editor/findReplace.ts`: Mod-f,
 Mod-h / Mod-Alt-f; ⌘F inside the editor never reaches the app's vault search, ⌘⇧F does). A
@@ -910,8 +926,8 @@ billing variables (`POLAR_*`, `BILLING_MODEL`, `TEAM_*`, `ABUSE_MAX_*`, `FREE_MA
 - **Supply chain.** pnpm refuses versions younger than 7 days (`minimumReleaseAge` in
   `app/pnpm-workspace.yaml`), Dependabot proposes updates with the same 7-day cooldown, and every
   GitHub Action is pinned to a commit SHA (version in a trailing comment). Audit exceptions live in
-  `src-tauri/.cargo/audit.toml` (the dormant updater's zip 4), with its reason; `pnpm audit` has
-  none.
+  `src-tauri/.cargo/audit.toml`, each with its reason; there are none since 2026-11-29 (Tauri
+  2.12 / updater 2.14 dropped zip 4, rusqlite 0.43 the SQLite CVE), and `pnpm audit` has none.
 - **`doc_id` is identity.** Never resolve or store a note by path across layers.
 - **`rel_path` and `folder_id` must agree.** A note/file/folder's location is stored twice; the server
   derives or validates the parent from the path on every create and move

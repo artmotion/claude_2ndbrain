@@ -83,6 +83,7 @@ describe("EditorContextMenu", () => {
       "Bold",
       "Italic",
       "Underline",
+      "Text color",
       "Heading",
       "Insert link",
       "Insert table",

@@ -2127,6 +2127,23 @@ body:has(.sidebar-resizer.dragging) {
 .editor-context-menu .editor-menu-label {
   flex: 1;
 }
+/* Text color submenu: a dot of the colour before its name. The outline keeps
+   White visible on the light menu. */
+.editor-context-menu .editor-menu-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 25%, transparent);
+  flex: none;
+}
+/* Coloured text in the editor (lib/editor/textColor.ts). White text on the
+   light theme would vanish: give it a faint outline there only. */
+:root:not([data-theme="dark"]) .cm-text-color[data-text-color="#ffffff"],
+:root:not([data-theme="dark"]) .cm-text-color[data-text-color="white"] {
+  text-shadow:
+    0 0 1px rgba(0, 0, 0, 0.55),
+    0 0 1px rgba(0, 0, 0, 0.55);
+}
 .editor-context-menu .editor-menu-shortcut {
   margin-left: var(--sp-4);
   color: var(--text-tertiary);

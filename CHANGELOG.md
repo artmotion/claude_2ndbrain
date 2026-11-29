@@ -11,6 +11,21 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 ## [Unreleased]
 
 ### Added
+- **Vault backup and restore (desktop).** Vault Settings → Import / Export → *Back up vault…*
+  saves the whole vault as one `.zip`: every note, attachment and file plus the Properties types,
+  with a `manifest.json` listing each file's size and SHA-256. *Restore from backup…* (also in
+  Account Settings → Vaults → *Restore backup*) checks every file against the manifest, extracts
+  into a NEW folder `<Vault> (restored YYYY-MM-DD)` next to the other vaults and opens it as a
+  local vault — it never overwrites anything, and a damaged, tampered or zip-slip archive leaves
+  nothing behind (`src-tauri/src/backup.rs`).
+- **Server backup scripts (self-host).** `deploy/compose/backup.sh` / `_backup.bat` write a
+  verified `pg_dump` (accounts, permissions, CRDT history, versions and, with the default
+  Postgres blob store, attachments) to `data/backups/` and keep the newest 14;
+  `restore.sh` / `_restore.bat` take a safety dump first, then restore.
+- **Text colour (desktop).** Right-click → *Text color*: White, Blue, Green, Yellow, Orange, Brown,
+  Red and *Remove color*. Stored as `<span style="color: #hex">…</span>`, which Obsidian and other
+  HTML-aware Markdown renderers also show; the editor draws the colour and folds the tags away,
+  and the public note page renders it (and `<u>`) too.
 - **A version before any large deletion (server).** When one edit removes most of a note, the
   server first keeps the note as it was, shown in Version History as "Before large deletion".
   Owners and admins can also list notes damaged by past sync bugs (emptied, or full of repeated
@@ -23,6 +38,15 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
   vault and restores it from the Remote Vault. Nothing changes for the team. Rust refuses anything
   but the open vault root itself (no link, home folder, vaults folder or folder without `.context`)
   (#228).
+
+### Security
+- Dependency refresh (2026-11-29): `pnpm audit` 7 → 0 findings (hono 4.13.20 and
+  @hono/node-server 2.1.11: middleware bypass via `mount()`/RegExpRouter, form-validator skip,
+  CSRF `text/ping`, backslash path parsing, ECONNRESET crash); every npm dependency updated within
+  its range (better-auth 1.7.27, Hocuspocus 4.9, yjs 13.6.33, Tauri 2.12, …). `cargo audit`
+  5 → 0 (rusqlite 0.32 → 0.43 for the bundled SQLite CVE, cookie, url, and zip 4 gone with
+  tauri-plugin-updater 2.14), so `audit.toml` carries no exceptions any more. The repository has
+  no Java or nginx component, so Log4Shell-style Java advisories and nginx CVEs do not apply.
 
 ### Fixed
 - Hiding Home unsets the personal Home and disables Home startup/navigation on

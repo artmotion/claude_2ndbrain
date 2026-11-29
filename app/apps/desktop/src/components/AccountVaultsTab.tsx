@@ -6,6 +6,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { toast } from "../lib/toast";
 import { folderErrorText } from "../lib/vault/folderErrors";
+import { restoreVaultFromBackup } from "../lib/vault/backupFlow";
 import * as ipc from "../lib/ipc";
 import { readOrgVaults, useStore } from "../store";
 import { AsyncButton } from "./AsyncButton";
@@ -327,6 +328,24 @@ export function AccountVaultsTab() {
       // cannot provide that ordering guarantee.
       const path = await ipc.pickFolder();
       if (path) await useStore.getState().openLocalVault(path);
+      setBound(readOrgVaults());
+      setLocalsNonce((n) => n + 1);
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // A backup archive → a NEW local folder in the vaults root, opened as a
+  // local vault (lib/vault/backupFlow.ts). Nothing existing is touched.
+  const restoreBackup = async () => {
+    if (busy) return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      const line = await restoreVaultFromBackup();
+      if (line) toast(line);
       setBound(readOrgVaults());
       setLocalsNonce((n) => n + 1);
     } catch (e) {
@@ -802,6 +821,13 @@ export function AccountVaultsTab() {
                   onClick={openExisting}
                 >
                   <span>Open existing</span>
+                </AsyncButton>
+                <AsyncButton
+                  className="ghost-pill sm vault-tab-add"
+                  disabled={busy}
+                  onClick={restoreBackup}
+                >
+                  <span>Restore backup</span>
                 </AsyncButton>
               </span>
             )}

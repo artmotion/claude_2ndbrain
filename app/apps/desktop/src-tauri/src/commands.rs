@@ -3,6 +3,7 @@
 //! the UI never touches the filesystem directly.
 
 use crate::attachments::{self, AttachmentMeta, FileStat};
+use crate::backup;
 use crate::error::{io_ctx, AppError, AppResult};
 use crate::import_export::{self, ImportSummary};
 use crate::index::{
@@ -1254,6 +1255,72 @@ pub async fn export_path(
     // the user actually picked.
     let (vault, _) = require_vault_at(&state, expected_epoch)?;
     import_export::export_path(&vault, &rel, &dest)
+}
+
+/// Write a backup archive of the open vault to `dest` (an exact file path from
+/// the Save dialog). Epoch-pinned like `export_path`: a vault switch during the
+/// dialog must not back up the other vault under this one's name. Runs off the
+/// async runtime because a large vault takes a while to compress.
+#[tauri::command]
+pub async fn create_vault_backup(
+    state: State<'_, AppState>,
+    dest: String,
+    created_at: String,
+    app_version: String,
+    vault_name: String,
+    expected_epoch: Option<u64>,
+) -> AppResult<backup::BackupSummary> {
+    let (vault, _) = require_vault_at(&state, expected_epoch)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        backup::create_backup(
+            &vault,
+            Path::new(&dest),
+            backup::BackupMeta {
+                created_at: &created_at,
+                app_version: &app_version,
+                vault_name: &vault_name,
+            },
+        )
+    })
+    .await
+    .map_err(|e| AppError::new(format!("backup failed: {e}")))?
+}
+
+/// Read a backup archive's manifest (vault name, date, counts) without
+/// extracting anything.
+#[tauri::command]
+pub async fn inspect_vault_backup(path: String) -> AppResult<backup::BackupInfo> {
+    tauri::async_runtime::spawn_blocking(move || backup::inspect_backup(Path::new(&path)))
+        .await
+        .map_err(|e| AppError::new(format!("could not read the backup: {e}")))?
+}
+
+/// Restore a backup archive into `target` (must not exist yet, or be empty).
+/// The result is a plain local folder; the UI opens it as a vault.
+#[tauri::command]
+pub async fn restore_vault_backup(path: String, target: String) -> AppResult<backup::RestoreSummary> {
+    tauri::async_runtime::spawn_blocking(move || {
+        backup::restore_backup(Path::new(&path), Path::new(&target))
+    })
+    .await
+    .map_err(|e| AppError::new(format!("restore failed: {e}")))?
+}
+
+/// Native single-file picker for a backup archive (`.zip`).
+#[tauri::command]
+pub async fn pick_backup_file(app: AppHandle) -> AppResult<Option<String>> {
+    let Some(file) = app
+        .dialog()
+        .file()
+        .add_filter("2ndBrain backup", &["zip"])
+        .blocking_pick_file()
+    else {
+        return Ok(None);
+    };
+    let path = file
+        .into_path()
+        .map_err(|e| AppError::new(format!("invalid path: {e}")))?;
+    Ok(Some(path.to_string_lossy().to_string()))
 }
 
 /// Open a vault's folder, repoint `<root>/current` at it, then make it the

@@ -113,6 +113,17 @@ function renderInline(escaped: string, opts: RenderOptions): string {
   s = s.replace(/(^|\W)_([^_\n]+)_(?=\W|$)/g, "$1<em>$2</em>");
   s = s.replace(/~~([^~\n]+)~~/g, "<del>$1</del>");
 
+  // The two inline-HTML forms the desktop editor writes itself: coloured text
+  // (`<span style="color: #hex">`, the right-click Text color menu) and `<u>`.
+  // Matched on the ESCAPED source and only in this exact shape; the colour is
+  // re-validated (hex or a bare keyword) and the tag is rebuilt here, so no
+  // attribute from the note reaches the page.
+  s = s.replace(
+    /&#60;span style=&#34;color:\s*(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})\s*;?\s*&#34;&#62;([^\n]*?)&#60;\/span&#62;/g,
+    '<span style="color: $1">$2</span>',
+  );
+  s = s.replace(/&#60;u&#62;([^\n]*?)&#60;\/u&#62;/g, "<u>$1</u>");
+
   return s.replace(/\u0000(\d+)\u0000/g, (_m, i: string) => stash[Number(i)] ?? "");
 }
 

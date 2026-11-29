@@ -377,3 +377,12 @@ and hover/pressed colours are one accent tint (`--bg-hover`/`--bg-active`).
 - **Backend-behind notice.** The desktop shows a persistent line at the bottom of the sidebar when its
   server lacks a feature it needs (judged from `/health` `features`, never the version), with
   separate copy for the managed service and self-hosted servers.
+
+## Backup, text colour, dependency refresh (2026-11-29)
+
+- **Vault backup / restore** (desktop): one verifiable `.zip` per vault, restored as a new
+  local vault; server dumps via `deploy/compose/backup.sh` / `restore.sh`. Details and the
+  planned S3 and SSH/SCP targets: [`plans/backup.md`](plans/backup.md).
+- **Text colour** in the editor's right-click menu (7 colours + Remove), stored as
+  `<span style="color: #hex">`.
+- **Security refresh:** `pnpm audit` and `cargo audit` both at 0 findings; no audit exceptions.

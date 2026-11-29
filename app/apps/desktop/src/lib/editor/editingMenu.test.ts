@@ -187,6 +187,7 @@ describe("the right-click menu model", () => {
       "bold",
       "italic",
       "underline",
+      "color",
       "heading",
       "link",
       "table",
@@ -230,7 +231,7 @@ describe("the right-click menu model", () => {
   it("a read-only note keeps Copy and Find, nothing that edits", () => {
     const view = mount("text", { at: 0, to: 4, readOnly: true });
     const items = editorMenuItems(view, { plain: false });
-    for (const k of ["cut", "paste", "bold", "italic", "underline", "heading", "link", "table", "replace"]) {
+    for (const k of ["cut", "paste", "bold", "italic", "underline", "color", "heading", "link", "table", "replace"]) {
       expect(item(items, k).disabled, k).toBe(true);
     }
     expect(item(items, "copy").disabled).toBeFalsy();
