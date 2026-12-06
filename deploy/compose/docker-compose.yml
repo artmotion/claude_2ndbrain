@@ -46,7 +46,7 @@ services:
     # text indexes built under the old one then need a REINDEX. Minor
     # PostgreSQL releases (17.x security fixes) still arrive with `docker
     # compose pull`.
-    image: postgres:17-trixie
+    image: postgres:19-trixie
     restart: unless-stopped
     environment:
       POSTGRES_USER: secondbrain
