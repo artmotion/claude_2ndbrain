@@ -3,7 +3,7 @@ services:
     # Debian-based (no Alpine), Debian release pinned like the production
     # bundle (deploy/compose). The volume name carries the major version:
     # Postgres 17 cannot start on a 16 data directory.
-    image: postgres:17-trixie
+    image: postgres:19-trixie
     container_name: context-pg
     restart: unless-stopped
     environment:
