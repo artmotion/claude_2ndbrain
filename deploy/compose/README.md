@@ -72,8 +72,8 @@ client's vault; the volume is what makes *new* devices and *late* teammates able
 to catch up.
 
 ```bash
-./backup.sh                      # Windows: _backup.bat
-./restore.sh ../../data/backups/secondbrain-2026-11-29_030000.dump   # Windows: _restore.bat <file>
+./backup.sh                      # Windows: _backup_local.bat (repo root)
+./restore.sh ../../data/backups/secondbrain-2026-11-29_030000.dump   # Windows: _restore_local.bat <file> (repo root)
 ```
 
 `backup.sh` writes a consistent `pg_dump` (custom format) to `../../data/backups/`

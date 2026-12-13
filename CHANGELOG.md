@@ -18,10 +18,10 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
   into a NEW folder `<Vault> (restored YYYY-MM-DD)` next to the other vaults and opens it as a
   local vault — it never overwrites anything, and a damaged, tampered or zip-slip archive leaves
   nothing behind (`src-tauri/src/backup.rs`).
-- **Server backup scripts (self-host).** `deploy/compose/backup.sh` / `_backup.bat` write a
+- **Server backup scripts (self-host).** `deploy/compose/backup.sh` / `_backup_local.bat` (repo root) write a
   verified `pg_dump` (accounts, permissions, CRDT history, versions and, with the default
   Postgres blob store, attachments) to `data/backups/` and keep the newest 14;
-  `restore.sh` / `_restore.bat` take a safety dump first, then restore.
+  `restore.sh` / `_restore_local.bat` take a safety dump first, then restore.
 - **Text colour (desktop).** Right-click → *Text color*: White, Blue, Green, Yellow, Orange, Brown,
   Red and *Remove color*. Stored as `<span style="color: #hex">…</span>`, which Obsidian and other
   HTML-aware Markdown renderers also show; the editor draws the colour and folds the tags away,

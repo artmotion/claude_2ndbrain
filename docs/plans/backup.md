@@ -36,9 +36,9 @@ A newer `version` than the app knows is refused with "update the app".
 
 ### 2. Server backup (self-host, owner)
 
-`deploy/compose/backup.sh` / `_backup.bat` → `data/backups/secondbrain-<date>.dump`
+`deploy/compose/backup.sh` / `_backup_local.bat` (repo root) → `data/backups/secondbrain-<date>.dump`
 (`pg_dump --format=custom`, checked with `pg_restore --list`, `.sha256` beside it, newest
-14 kept). `restore.sh` / `_restore.bat` → safety dump first, stop server, `pg_restore
+14 kept). `restore.sh` / `_restore_local.bat` → safety dump first, stop server, `pg_restore
 --clean --if-exists --single-transaction`, start the stack (migrate runs first).
 This is the only backup that holds **accounts, members, permissions, CRDT history,
 versions and Trash**. With `BLOB_STORAGE=s3` the attachment bytes are in the bucket,
