@@ -1,5 +1,6 @@
 // What a right-click in the note editor offers: undo/redo, the clipboard, the everyday
-// markdown formats, headings H1–H6, a link, a table, and find & replace.
+// markdown formats, a text colour, headings H1–H6, a link, a table, and find &
+// replace.
 //
 // Pure model: items are plain data plus a `run(view)`, so the menu component
 // (`components/EditorContextMenu.tsx`) stays a renderer and every rule here —
@@ -15,6 +16,7 @@ import type { Platform } from "../platform";
 import { openFind, openReplace } from "./findReplace";
 import { canRedo, canUndo, editorRedo, editorUndo } from "./undo";
 import { headingLevelAt, insertLink, insertTable, setHeading, toggleInline, toggleWrap } from "./formatting";
+import { colorAt, setTextColor, TEXT_COLORS } from "./textColor";
 
 export interface EditorMenuItem {
   key: string;
@@ -26,8 +28,10 @@ export interface EditorMenuItem {
   checked?: boolean;
   /** Draw a rule above this item. */
   separated?: boolean;
-  /** A submenu (headings). */
+  /** A submenu (headings, text colours). */
   children?: EditorMenuItem[];
+  /** A colour swatch drawn before the label (the Text color submenu). */
+  swatch?: string;
   run?: (view: EditorView) => void | Promise<void>;
 }
 
@@ -89,6 +93,12 @@ export function editorMenuItems(view: EditorView, ctx: EditorMenuContext): Edito
       { key: "italic", label: "Italic", shortcut: key("⌘I"), disabled: ro, run: command(toggleInline("*")) },
       { key: "underline", label: "Underline", shortcut: key("⌘U"), disabled: ro, run: command(toggleWrap("<u>", "</u>")) },
       {
+        key: "color",
+        label: "Text color",
+        disabled: ro,
+        children: textColorItems(view),
+      },
+      {
         key: "heading",
         label: "Heading",
         disabled: ro,
@@ -128,6 +138,27 @@ export function editorMenuItems(view: EditorView, ctx: EditorMenuContext): Edito
     },
   );
   return items;
+}
+
+/** The Text color submenu: the palette, then Remove color. */
+function textColorItems(view: EditorView): EditorMenuItem[] {
+  const current = colorAt(view.state);
+  return [
+    ...TEXT_COLORS.map((c) => ({
+      key: `color-${c.key}`,
+      label: c.label,
+      swatch: c.hex,
+      checked: current === c.hex,
+      run: command(setTextColor(c.hex)),
+    })),
+    {
+      key: "color-none",
+      label: "Remove color",
+      separated: true,
+      disabled: current === null && !view.state.selection.ranges.some((r) => !r.empty),
+      run: command(setTextColor(null)),
+    },
+  ];
 }
 
 /**

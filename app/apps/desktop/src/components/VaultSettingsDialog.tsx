@@ -34,6 +34,7 @@ import {
   type ResolvedAppearance,
 } from "../lib/appearanceSettings";
 import { useLocalFolderClasses, useLocalVaults } from "./useVaultLists";
+import { backUpOpenVault, restoreVaultFromBackup } from "../lib/vault/backupFlow";
 import { visibleFolders } from "../lib/vault/vaultList";
 import { VaultIconSettings } from "./VaultIconSettings";
 import { VaultDashboardsTab } from "./VaultDashboardsTab";
@@ -1294,7 +1295,7 @@ function importSummaryText(s: ipc.ImportSummary): string {
  * back the sidebar ⋮ menu and drag-and-drop, so behavior is identical everywhere.
  */
 function ImportExportTab() {
-  const [busy, setBusy] = useState<null | "files" | "folder" | "export">(null);
+  const [busy, setBusy] = useState<null | "files" | "folder" | "export" | "backup" | "restore">(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -1304,7 +1305,7 @@ function ImportExportTab() {
   }
 
   async function run(
-    kind: "files" | "folder" | "export",
+    kind: "files" | "folder" | "export" | "backup" | "restore",
     fn: () => Promise<string | null>,
   ) {
     setBusy(kind);
@@ -1370,6 +1371,31 @@ function ImportExportTab() {
         </div>
         <p className="io-hint">
           You can also right-click any folder in the sidebar, or drag files straight onto it.
+        </p>
+      </section>
+
+      <section className="io-section">
+        <h3 className="io-heading">Backup</h3>
+        <p className="io-desc">
+          Save the whole vault as one <code>.zip</code> file — every note, attachment and file,
+          plus the Properties types — with a checksum for each file. Keep it on another drive,
+          a NAS or any other place outside this vault.
+        </p>
+        <div className="io-actions">
+          <button
+            className="primary"
+            disabled={busy !== null}
+            onClick={() => void run("backup", backUpOpenVault)}
+          >
+            {busy === "backup" ? "Backing up…" : "Back up vault…"}
+          </button>
+          <button disabled={busy !== null} onClick={() => void run("restore", restoreVaultFromBackup)}>
+            {busy === "restore" ? "Restoring…" : "Restore from backup…"}
+          </button>
+        </div>
+        <p className="io-hint">
+          A restore never overwrites anything: it is checked file by file and opened as a new
+          local vault next to your others. Turn on sync there to share it again.
         </p>
       </section>
 

@@ -582,6 +582,49 @@ export const importPaths = (dest: string, sources: string[], expectedEpoch?: Vau
 export const exportPath = (rel: string, dest: string, expectedEpoch?: VaultEpoch) =>
   invoke<void>("export_path", { rel, dest, expectedEpoch: expectedEpoch ?? null });
 
+// ---- Vault backup (one verifiable .zip; see src-tauri/src/backup.rs) ------
+
+export interface BackupSummary {
+  path: string;
+  fileCount: number;
+  totalBytes: number;
+  archiveBytes: number;
+}
+export interface BackupInfo {
+  vaultName: string;
+  createdAt: string;
+  appVersion: string;
+  fileCount: number;
+  totalBytes: number;
+  hasTypes: boolean;
+}
+export interface RestoreSummary {
+  path: string;
+  fileCount: number;
+  totalBytes: number;
+}
+
+/** Write a backup archive of the open vault to `dest` (exact file path). */
+export const createVaultBackup = (
+  dest: string,
+  meta: { createdAt: string; appVersion: string; vaultName: string },
+  expectedEpoch?: VaultEpoch,
+) =>
+  invoke<BackupSummary>("create_vault_backup", {
+    dest,
+    createdAt: meta.createdAt,
+    appVersion: meta.appVersion,
+    vaultName: meta.vaultName,
+    expectedEpoch: expectedEpoch ?? null,
+  });
+/** Read a backup's manifest without extracting it. */
+export const inspectVaultBackup = (path: string) => invoke<BackupInfo>("inspect_vault_backup", { path });
+/** Extract + verify a backup into `target` (new or empty folder). */
+export const restoreVaultBackup = (path: string, target: string) =>
+  invoke<RestoreSummary>("restore_vault_backup", { path, target });
+/** Native picker for one backup archive. */
+export const pickBackupFile = () => invoke<string | null>("pick_backup_file");
+
 // ---- Queries --------------------------------------------------------------
 
 export const searchNotes = (query: string) =>

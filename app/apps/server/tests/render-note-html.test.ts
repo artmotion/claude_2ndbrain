@@ -49,6 +49,29 @@ describe("renderNoteHtml — hostile input", () => {
   });
 });
 
+describe("renderNoteHtml — coloured text and underline", () => {
+  it("renders the editor's colour span and <u>", () => {
+    const { bodyHtml } = renderNoteHtml(
+      `a <span style="color: #2f80ed">blue</span> and <u>under</u>`,
+      noAssets,
+    );
+    expect(bodyHtml).toContain('<span style="color: #2f80ed">blue</span>');
+    expect(bodyHtml).toContain("<u>under</u>");
+  });
+
+  it("leaves any other span or attribute escaped", () => {
+    for (const md of [
+      `<span style="color: red" onclick="x">r</span>`,
+      `<span style="color: url(x)">r</span>`,
+      `<span style="background: red">r</span>`,
+    ]) {
+      const { bodyHtml } = renderNoteHtml(md, noAssets);
+      expect(bodyHtml).not.toContain("<span style");
+      expect(bodyHtml).toContain("&#60;span");
+    }
+  });
+});
+
 describe("renderNoteHtml — markdown subset", () => {
   it("renders headings, emphasis, lists, quotes, hr", () => {
     const { bodyHtml } = renderNoteHtml(

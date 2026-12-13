@@ -183,6 +183,14 @@ export function EditorContextMenu({
         <span className="menu-tick" aria-hidden="true">
           {item.checked ? "✓" : ""}
         </span>
+        {item.swatch && (
+          <span
+            className="editor-menu-swatch"
+            data-swatch={item.swatch}
+            style={{ background: item.swatch }}
+            aria-hidden="true"
+          />
+        )}
         <span className="editor-menu-label">{item.label}</span>
         {item.shortcut && <span className="editor-menu-shortcut">{item.shortcut}</span>}
         {item.children && (

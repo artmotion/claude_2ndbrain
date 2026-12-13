@@ -3,6 +3,7 @@
 //! registered here and reacts to `files-changed` / `vault-opened` events.
 
 pub mod attachments;
+pub mod backup;
 pub mod checks;
 // Desktop-only modules and their iOS/iPadOS stand-ins (`src/mobile/`). Each
 // stand-in keeps the same command names, so the handler list below is shared
@@ -330,6 +331,10 @@ pub fn run() {
             commands::save_file,
             commands::import_paths,
             commands::export_path,
+            commands::create_vault_backup,
+            commands::inspect_vault_backup,
+            commands::restore_vault_backup,
+            commands::pick_backup_file,
             commands::open_vault_in_root,
             commands::folder_exists,
             commands::peek_vault_stamp,

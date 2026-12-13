@@ -29,6 +29,7 @@ import { frontmatterDecorations } from "./frontmatter";
 import { indentGuides } from "./indentGuides";
 import { listKeymap } from "./lists";
 import { livePreview } from "./livePreview";
+import { textColorPreview } from "./textColor";
 import { noteHeader, type NoteHeaderOptions } from "./noteHeader";
 import { ofmDecorations, ofmMarkdown, tagCompletions, type TagSuggestion } from "./ofm";
 import { richNoteCopy, type ReadCopyAttachment } from "./copy";
@@ -223,6 +224,8 @@ export function baseExtensions(opts: CreateEditorOptions): Extension[] {
       // duplicate; the Markdown stays in the buffer and reveals for editing.
       inlineTitle: opts.header && !plain ? stemOf(opts.header.path) : undefined,
     }),
+    // `<span style="color: …">` text drawn in its colour, tags folded away.
+    ...(plain ? [] : [textColorPreview]),
     // A table is always rendered, so the caret must never walk into one.
     tableAtomicRanges,
     // Clickable `- [ ]` task checkboxes (markdown only — see `plain`).
