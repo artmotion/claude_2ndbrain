@@ -58,7 +58,7 @@ disable / enable, delete, and add a user to a vault. Forgot the password?
 ```bash
 docker compose logs -f server        # follow
 docker compose ps                    # health
-docker compose pull && docker compose up -d --build   # upgrade
+docker compose pull && docker compose build --pull && docker compose up -d   # upgrade
 ```
 
 **Back up `db_volume`.** It holds every note's CRDT history, accounts,

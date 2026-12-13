@@ -45,8 +45,11 @@ services:
     # Debian release brings a new glibc whose collation order can differ, and
     # text indexes built under the old one then need a REINDEX. Minor
     # PostgreSQL releases (17.x security fixes) still arrive with `docker
-    # compose pull`.
-    image: postgres:17-trixie
+    # compose build --pull`. Hardened in postgres/Dockerfile (Debian updates
+    # at build, no gosu, no GnuPG).
+    build:
+      context: ./postgres
+    image: secondbrain-postgres:local
     restart: unless-stopped
     environment:
       POSTGRES_USER: secondbrain

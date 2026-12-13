@@ -466,13 +466,17 @@ cannot reach is never reported as behind.
 Every image in the bundle is Debian-based (glibc), never Alpine: the server
 (`node:24-trixie-slim`), Postgres (`postgres:17-trixie`), Redis for HA
 (`redis:8-trixie`) and the optional tunnel (`cloudflared`, distroless Debian 13).
-The server image runs `apt-get upgrade` when it is built, so a rebuild picks up
-Debian's fixes even before the upstream `node` image is refreshed.
+The server image and the Compose bundle's Postgres image
+(`deploy/compose/postgres/Dockerfile`) run `apt-get upgrade` when they are built,
+so a rebuild picks up Debian's fixes even before the upstream images are
+refreshed. The Postgres image also drops gosu (old Go build, most of the
+official image's findings) for a `setpriv` shim, and GnuPG.
 
 - **Rebuild and pull regularly**, at least monthly and after any security notice:
-  `git pull && docker compose pull && docker compose up -d --build`. `pull`
-  refreshes Postgres to the newest 17.x on the same Debian release; `--build`
-  rebuilds the server with current Debian packages.
+  `git pull && docker compose pull && docker compose build --pull && docker compose up -d`.
+  `build --pull` rebuilds Postgres on the newest 17.x of the same Debian release
+  and the server, both with current Debian packages; `pull` refreshes the
+  images that are not built (`cloudflared`).
 - **The Debian release of Postgres is pinned** (`-trixie`) on purpose. A new
   Debian release ships a new glibc, whose text sort order can differ; indexes
   built under the old one then need `REINDEX`. Change it only deliberately.

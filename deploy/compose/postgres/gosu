@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stand-in for gosu (see Dockerfile): `gosu USER COMMAND [ARG...]`, as the
+# entrypoint calls it, via util-linux's setpriv. Sets HOME like gosu does.
+set -eu
+user=$1; shift
+HOME=$(getent passwd "$user" | cut -d: -f6)
+export HOME
+exec setpriv --reuid="$user" --regid="$user" --init-groups -- "$@"
