@@ -11,7 +11,7 @@
 # server ever accepts traffic, and exactly one HTTP port exposed. The Hocuspocus
 # WebSocket rides that same port at /sync, so there is no second port to open and
 # no second hostname to configure.
-name: secondbrain
+name: 2ndbrain
 
 # The server and the migration job are the same image with the same environment;
 # only the command differs. Anchors keep them from drifting apart.
