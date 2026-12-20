@@ -16,7 +16,7 @@ with one of them and your `BETTER_AUTH_URL` as the server.
 
 | Service | What it does |
 | --- | --- |
-| `postgres` | Postgres 17 (Debian), data in `data/db_volume` at the project root. Never published to the host. |
+| `postgres` | Postgres 18 (Debian), data in `data/db_volume` at the project root (cluster in `data/db_volume/18/docker`). Never published to the host. |
 | `migrate` | Runs `dist/db/migrate.js` to completion, *then* exits. |
 | `server` | Hono HTTP + Hocuspocus WS on **one** port (`3010`). |
 

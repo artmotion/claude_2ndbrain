@@ -47,7 +47,7 @@ Prerequisites: Node ≥ 22, Rust/Cargo, Docker. From `app/`, run `npm install` o
 
 ```bash
 cp .env.example .env      # change JWT_SECRET for anything real
-npm run db:up             # Postgres 16 in Docker (host port 5439)
+npm run db:up             # Postgres 18 in Docker (host port 5439)
 npm run migrate           # apply migrations
 npm run dev               # HTTP :3010, sync WS :3011
 ```

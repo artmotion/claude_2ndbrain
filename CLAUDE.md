@@ -108,7 +108,7 @@ Prereqs: Node ≥ 22, Rust/cargo, Docker (for Postgres). Run `pnpm install` once
 **Server** (from `app/apps/server/`):
 ```bash
 cp .env.example .env      # change JWT_SECRET for anything real
-pnpm run db:up            # Postgres 17 (Debian image) in Docker, host port 5439
+pnpm run db:up            # Postgres 18 (Debian image) in Docker, host port 5439
 pnpm run migrate          # apply migrations/*.sql in order
 pnpm run dev              # tsx watch; HTTP :3010, Hocuspocus WS :3011, GET /health
 ```

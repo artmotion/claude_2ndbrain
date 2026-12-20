@@ -44,7 +44,7 @@ services:
     # db_volume → restore. The Debian release is pinned too (`-trixie`): a new
     # Debian release brings a new glibc whose collation order can differ, and
     # text indexes built under the old one then need a REINDEX. Minor
-    # PostgreSQL releases (17.x security fixes) still arrive with `docker
+    # PostgreSQL releases (18.x security fixes) still arrive with `docker
     # compose build --pull`. Hardened in postgres/Dockerfile (Debian updates
     # at build, no gosu, no GnuPG).
     build:
@@ -64,7 +64,11 @@ services:
       # On Docker Desktop for Windows, a bind mount on an NTFS drive can break
       # Postgres (wrong ownership/permissions): set DB_VOLUME to a WSL path
       # (\\wsl$\...) or to a named volume such as `secondbrain_pgdata`.
-      - ${DB_VOLUME:-../../data/db_volume}:/var/lib/postgresql/data
+      # PostgreSQL 18+ image layout: mount the PARENT /var/lib/postgresql; the
+      # cluster lives in <DB_VOLUME>/18/docker (PGDATA of the image). A mount at
+      # /var/lib/postgresql/data, as up to 17, makes the 18 image refuse to start.
+      # The next major then sits beside it (19/docker), so pg_upgrade --link works.
+      - ${DB_VOLUME:-../../data/db_volume}:/var/lib/postgresql
     # "Is Postgres accepting connections yet?" pg_isready ships with the
     # postgres image and exits 0 once the database answers. The migrate job
     # below waits for this (`condition: service_healthy`), so migrations never

@@ -2,8 +2,9 @@ services:
   postgres:
     # Debian-based (no Alpine), Debian release pinned like the production
     # bundle (deploy/compose). The volume name carries the major version:
-    # Postgres 17 cannot start on a 16 data directory.
-    image: postgres:17-trixie
+    # Postgres 18 cannot start on a 17 data directory. 18+ images keep the
+    # cluster in /var/lib/postgresql/18/docker, so the volume goes on the parent.
+    image: postgres:18-trixie
     container_name: context-pg
     restart: unless-stopped
     environment:
@@ -14,7 +15,7 @@ services:
       # Host 5439 -> container 5432 (avoids clashing with a local Postgres on 5432)
       - "5439:5432"
     volumes:
-      - context_pgdata17:/var/lib/postgresql/data
+      - context_pgdata18:/var/lib/postgresql
     healthcheck:
       # TCP, not the socket: the image's first-start init server is socket-only.
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "context", "-d", "context"]
@@ -40,4 +41,4 @@ services:
       retries: 20
 
 volumes:
-  context_pgdata17:
+  context_pgdata18:

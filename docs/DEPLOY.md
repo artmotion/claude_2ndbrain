@@ -464,7 +464,7 @@ cannot reach is never reported as behind.
 ### Security updates
 
 Every image in the bundle is Debian-based (glibc), never Alpine: the server
-(`node:24-trixie-slim`), Postgres (`postgres:17-trixie`), Redis for HA
+(`node:24-trixie-slim`), Postgres (`postgres:18-trixie`), Redis for HA
 (`redis:8-trixie`) and the optional tunnel (`cloudflared`, distroless Debian 13).
 The server image and the Compose bundle's Postgres image
 (`deploy/compose/postgres/Dockerfile`) run `apt-get upgrade` when they are built,

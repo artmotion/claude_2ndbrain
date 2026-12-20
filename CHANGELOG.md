@@ -10,6 +10,12 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 
 ## [Unreleased]
 
+### Changed
+- **PostgreSQL 18.** The Compose bundle and the dev stack run `postgres:18-trixie`. The 18 image keeps
+  the cluster in `/var/lib/postgresql/18/docker`, so the data mount moved to `/var/lib/postgresql`
+  (host: `data/db_volume/18/docker`; dev volume `context_pgdata18`). An existing 17 data directory
+  needs a dump/restore: `../pg18_migration/migrate_pg18.sh 2ndbrain`.
+
 ### Added
 - **Vault backup and restore (desktop).** Vault Settings → Import / Export → *Back up vault…*
   saves the whole vault as one `.zip`: every note, attachment and file plus the Properties types,

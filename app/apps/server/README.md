@@ -20,7 +20,7 @@ HTTP API (Hono, port 3010)                 Hocuspocus WS (port 3011)
  └─ /api/mcp           Model Context Protocol (AI clients) ── writes via the sync server
                               │
                               ▼
-                        Postgres (16)
+                        Postgres (18)
    Better Auth tables · vaults/folders/notes/files · shares
    doc_updates (append log, BYTEA) · doc_snapshots (compacted) · blobs
 ```
