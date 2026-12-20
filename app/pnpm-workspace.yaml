@@ -8,7 +8,7 @@ packages:
 # wire protocol — a version skew between the two sides is a correctness bug
 # in the CRDT bridge, not just hygiene.
 catalog:
-  "@hocuspocus/provider": ^4.9.0
+  "@hocuspocus/provider": ^4.10.0
   typescript: ~5.8.3
   vitest: ^4.1.12
   y-protocols: ^1.0.7
